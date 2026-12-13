@@ -59,9 +59,21 @@ tubes-apsisdig-stepper/
 │       └── metrics.json                 # Laporan metrik PPA, timing, dan signoff
 └── docs/                                # Bukti waveform, demo DESim, Quartus, & KLayout
 
-Dokumentasi & Bukti Hasil1. Verifikasi RTL (GTKWave — 115/115 PASS)2. Prototyping FPGA (DESim & Quartus Prime Lite)Video Demo Pergeseran LED DESim: docs/2026-12-13 09-03-40.mp43. Sintesis ASIC (LibreLane PDK Sky130 & KLayout)Cara Menjalankan Ulang1. Simulasi RTL (Icarus Verilog + Python)Bashpython3 tb/golden_model.py
+Dokumentasi & Bukti Hasil
+1. Verifikasi RTL (GTKWave — 115/115 PASS)
+2. Prototyping FPGA (DESim & Quartus Prime Lite)Video Demo Pergeseran LED DESim: docs/2026-12-13 09-03-40.mp4
+3. Sintesis ASIC (LibreLane PDK Sky130 & KLayout)
+
+Cara Menjalankan Ulang
+1. Simulasi RTL (Icarus Verilog + Python)
+python3 tb/golden_model.py
 iverilog -g2012 -o tb/sim.out src/stepper_core.sv tb/tb_stepper_core.sv
 vvp tb/sim.out
-2. Demo FPGA Virtual (DESim)Buka aplikasi DESim, klik Open Project, lalu pilih folder fpga/desim_stepper/.Klik Compile Testbench → Start Simulation.Pastikan KEY[0] aktif (reset tidak ditekan), nyalakan SW[0] (en), lalu atur SW[1] (dir), SW[3:2] (mode), dan SW[5:4] (speed_sel) untuk mengamati pola koil pada LEDR[3:0] dan indikator busy pada LEDR[9].3. Sintesis ASIC (LibreLane Dockerized — WSL2 / Linux)Bashlibrelane --dockerized --run-tag run_stepper librelane/config.yaml
+
+2. Demo FPGA Virtual (DESim)Buka aplikasi DESim, klik Open Project, lalu pilih folder fpga/desim_stepper/.
+Klik Compile Testbench → Start Simulation.
+Pastikan KEY[0] aktif (reset tidak ditekan), nyalakan SW[0] (en), lalu atur SW[1] (dir), SW[3:2] (mode), dan SW[5:4] (speed_sel) untuk mengamati pola koil pada LEDR[3:0] dan indikator busy pada LEDR[9].
+
+3. Sintesis ASIC (LibreLane Dockerized — WSL2 / Linux)
+librelane --dockerized --run-tag run_stepper librelane/config.yaml
 librelane --dockerized --last-run --flow OpenInKLayout librelane/config.yaml
-Pembagian Tugas TimAnggotaPeran & Tanggung JawabYuhsinu Syahbani Putra (@yuhsinu454)Tahap 1 (RTL & Verifikasi), Tahap 2 (FPGA DESim & Quartus), Tahap 3 (ASIC LibreLane Sky130), Manajemen Repositori[Nama Anggota 2]Tahap 4 (Penyusunan Laporan Akhir & Slide Presentasi)[Nama Anggota 3]Tahap 4 (Penyusunan Laporan Akhir & Slide Presentasi)
