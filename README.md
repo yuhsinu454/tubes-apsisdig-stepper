@@ -68,7 +68,7 @@ tubes-apsisdig-stepper/
 ![GTKWave Simulation](docs/GTKWave.png)
 
 ### 2. Prototyping FPGA (DESim & Quartus Prime Lite)
-- **Video Demo Pergeseran LED DESim:** [`docs/2026-12-13 09-03-40.mp4`](docs/2026-12-13%2009-03-40.mp4)
+- **Video Demo Pergeseran LED DESim:** [`docs/2026-12-13 09-03-40.mp4`](docs/demo_desim_stepper.mp4)
 
 ![Quartus Resource Utilization](docs/Resource%20Utilization.png)
 ![Quartus Fmax Summary](docs/Fmax.png)
