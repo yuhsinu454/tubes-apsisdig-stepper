@@ -1,0 +1,7 @@
+DESIGN_NAME: stepper_core
+VERILOG_FILES:
+  - dir::../src/stepper_core.sv
+USE_SLANG: true
+CLOCK_PORT: clk
+CLOCK_PERIOD: 20.0
+PDK: sky130A
