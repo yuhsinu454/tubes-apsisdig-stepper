@@ -1,82 +1,60 @@
-# Prototyping Pengendali Motor Stepper Multi-Mode Berbasis Finite State Machine (FSM) untuk Aktuasi Presisi dengan PDK Sky130
+# Prototyping Pengendali Motor Stepper Multi-Mode Berbasis Finite State Machine (FSM) untuk Aktuasi Presisi
 
-Repositori ini berisi rancangan, verifikasi, *prototyping* FPGA, hingga sintesis ASIC (*RTL-to-GDSII*) untuk Tugas Besar mata kuliah **Aplikasi Sistem Digital (Apsisdig)**.
-
-## Deskripsi Singkat
-Modul inti (`src/stepper_core.sv`) merupakan *digital core* pengendali motor stepper 4-fasa berbasis Moore FSM (9 *state*: `IDLE` dan `S0`–`S7`) yang dirancang *portable* untuk target FPGA maupun ASIC (PDK Sky130).
-
-**Fitur Utama:**
-- **3 Mode Operasi (`mode[1:0]`):** Wave Drive (`00`), Full-Step (`01`), dan Half-Step (`10`/`11`).
-- **Kontrol Arah (`dir`):** Searah jarum jam (`0` / CW) dan berlawanan arah jarum jam (`1` / CCW).
-- **4 Level Kecepatan (`speed_sel[1:0]`):** Menggunakan *clock prescaler* 24-bit.
-- **Indikator Status (`busy`):** Aktif tinggi (`1`) saat motor beroperasi dan `0` saat `IDLE`.
+Repositori proyek Tugas Besar **Aplikasi Sistem Digital (Apsisdig)** yang mencakup perancangan RTL (*Register Transfer Level*), verifikasi fungsional dengan *golden model*, *prototyping* FPGA (DE1-SoC / Cyclone V), hingga sintesis fisik ASIC (*RTL-to-GDSII*) menggunakan **LibreLane** dengan **PDK SkyWater 130 nm (`sky130A`)**.
 
 ---
 
-## Pembagian Tugas Kelompok
+## Status Proyek
 
-| Anggota | Peran | Folder Kerja | Status & Fokus Tugas |
-| :--- | :--- | :--- | :--- |
-| **Yuhsinu Syahbani Putra** (`@yuhsinu454`) | RTL & FPGA Lead | `src/`, `fpga/` | Tahap 1 (RTL & simulasi) selesai. Lanjut Tahap 2 (*wrapper* FPGA, demo, *resource* & *Fmax*). |
-| **[Nama Anggota 2]** (`@username2`) | Physical Designer | `librelane/` | Tahap 3: Konfigurasi & eksekusi LibreLane (PDK Sky130), verifikasi 0 DRC/LVS, *layout* KLayout, dan analisis log PPA. |
-| **[Nama Anggota 3]** (`@username3`) | Verification & Docs Lead | `tb/`, `docs/` | Tahap 4: Memahami verifikasi *golden model*/*testbench*, melengkapi diagram blok & FSM, menyusun laporan akhir (Bab I–VII), dan tabel komparasi FPGA vs. ASIC. |
+- [x] **Tahap 1:** Perancangan RTL (`stepper_core.sv`) & Verifikasi Fungsional (115/115 *test vector* PASS)
+- [x] **Tahap 2:** *Prototyping* FPGA menggunakan DESim & Sintesis Quartus Prime Lite (Cyclone V DE1-SoC)
+- [x] **Tahap 3:** Sintesis ASIC *RTL-to-GDSII* menggunakan LibreLane 3.0.17 & PDK `sky130A` (DRC, LVS, Antenna Passed)
+- [ ] **Tahap 4:** Penyusunan Laporan Akhir (Bab I–VII) & Slide Presentasi
 
 ---
 
-## Struktur Repositori
+## Fitur Utama (`stepper_core.sv`)
+
+- **3 Mode Eksitasi 4-Fasa:** Wave Drive (`00`), Full-Step (`01`), dan Half-Step (`10` / `11`).
+- **Kontrol Arah:** *Clockwise* (`dir = 0`) dan *Counter-Clockwise* (`dir = 1`).
+- **4 Level Kecepatan:** Pembagi *clock* terparametrisasi (`speed_sel[1:0]`) dengan dukungan makro `` `ifdef SYNTHESIS `` agar simulasi cepat di DESim dan akurat 50 MHz pada sintesis perangkat keras.
+- **Indikator Status:** Sinyal `busy` aktif saat motor berjalan (`en = 1`) dan reset sinkron/asinkron aktif-rendah (`rst_n`).
+
+---
+
+## Ringkasan Hasil Komparasi: FPGA vs. ASIC
+
+| Parameter | Implementasi FPGA (Tahap 2) | Implementasi ASIC (Tahap 3) |
+| :--- | :--- | :--- |
+| **Target / Teknologi** | Intel Cyclone V `5CSEMA5F31C6` (DE1-SoC, 28 nm) | SkyWater PDK `sky130A` (130 nm) |
+| **Tool Alur Desain** | Quartus Prime Lite 20.1.1 + DESim / ModelSim | LibreLane 3.0.17 (Yosys, OpenROAD, Magic, Netgen, KLayout) |
+| **Luas / Resource** | 36 / 32.070 ALMs (< 1%), 33 Registers, 25 Pins | 302 Standard Cells; Stdcell Area: 2.678,82 µm² (Utilisasi 61,52%) |
+| **Dimensi Chip (Area)** | Chip FPGA tetap (0 BRAM, 0 DSP, 0 PLL) | Core Area: 4.354,18 µm²; Die Area: **6.883,53 µm²** (~0,0069 mm²) |
+| **Target Clock** | 50 MHz ($T = 20\text{ ns}$) | 50 MHz ($T = 20\text{ ns}$) |
+| **$F_{max}$ (Worst Corner)** | **203,96 MHz** (Slow 1100mV 85°C) | **84,85 MHz** (Worst PVT Corner) |
+| **$F_{max}$ (Typical Corner)** | — | **123,49 MHz** (`nom_tt_025C_1v80`) |
+| **Setup & Hold Slack** | Timing Met (margin luas pada 50 MHz) | Setup WS: +8,21 ns (Worst) / +11,90 ns (Nom); Hold WS: +0,12 ns (Worst) |
+| **Konsumsi Daya (Power)** | Daya statis board FPGA lebih tinggi | **0,278 mW** (Internal: 175,66 µW, Switching: 102,36 µW, Leakage: 4,55 nW) |
+| **Verifikasi / Signoff** | 0 Errors (Analysis, Fitter, Timing Analyzer) | **0 DRC** (Magic & KLayout), **0 LVS**, **0 Antenna Violation** |
+
+---
+
+## Struktur Direktori
 
 ```text
-Tubes-Apsisdig-stepper/
-├── src/         # Kode RTL portable utama (stepper_core.sv) - JANGAN DIUBAH tanpa kesepakatan tim
-├── tb/          # Golden model Python, test vectors, self-checking testbench, dan waveform (.vcd)
-├── fpga/        # Top-level wrapper, pin constraints, dan laporan sintesis FPGA
-├── librelane/   # Konfigurasi config.json/yaml, hasil layout GDSII, dan laporan sintesis ASIC
-└── docs/        # Diagram arsitektur, screenshot bukti verifikasi, slide presentasi, dan laporan
-```
-
----
-
-## Cara Menjalankan Verifikasi Tahap 1 (Ubuntu / WSL)
-
-Pastikan `iverilog`, `verilator`, `gtkwave`, dan `python3` sudah terpasang, lalu jalankan perintah berikut dari folder utama proyek:
-
-```bash
-# 1. Cek aturan penulisan & bebas latch (Verilator Lint)
-verilator --lint-only -Wall src/stepper_core.sv
-
-# 2. Generate 115 vektor uji dari Golden Model Python
-python3 tb/golden_model.py
-
-# 3. Kompilasi dan jalankan self-checking testbench
-iverilog -g2012 -o tb/sim.out src/stepper_core.sv tb/tb_stepper_core.sv
-vvp tb/sim.out
-
-# 4. Buka grafik gelombang hasil simulasi
-gtkwave tb/stepper_core.vcd &
-```
-
-Hasil verifikasi saat ini: **115/115 vektor PASS (0 gagal, cakupan 9/9 state FSM)**.
-
----
-
-## Aturan Kolaborasi Git untuk Tim
-
-Agar pekerjaan tidak saling menimpa (*merge conflict*), ikuti alur berikut:
-
-1. **Clone repositori (cukup sekali):**
-   ```bash
-   git clone [https://github.com/yuhsinu454/tubes-apsisdig-stepper.git](https://github.com/yuhsinu454/tubes-apsisdig-stepper.git)
-   cd tubes-apsisdig-stepper
-   ```
-2. **Buat *branch* sesuai tugas masing-masing sebelum mulai mengedit:**
-   - Tahap 2 (FPGA): `git checkout -b tahap2-fpga`
-   - Tahap 3 (LibreLane): `git checkout -b tahap3-librelane`
-   - Tahap 4 (Dokumentasi): `git checkout -b tahap4-docs`
-3. **Aturan File Inti:** Dilarang mengubah isi `src/stepper_core.sv` tanpa izin grup karena file ini dipakai bersama oleh simulasi, FPGA, dan LibreLane.
-4. **Upload progres ke *branch* masing-masing:**
-   ```bash
-   git add .
-   git commit -m "deskripsikan progres singkat di sini"
-   git push -u origin nama-branch-kamu
-   ```
-5. Buka halaman repositori di GitHub lalu buat **Pull Request** ke `main` agar seluruh anggota bisa meninjau dan menggabungkan (*merge*) hasilnya dengan rapi.
+tubes-apsisdig-stepper/
+├── src/
+│   └── stepper_core.sv                  # Modul inti RTL FSM pengendali motor stepper
+├── tb/
+│   ├── golden_model.py                  # Golden model Python & generator 115 test vector
+│   ├── tb_stepper_core.sv               # Self-checking testbench SystemVerilog
+│   └── test_vectors.txt                 # Vektor uji hasil generasi golden model
+├── fpga/
+│   ├── desim_stepper/                   # Wrapper top.sv & skrip simulasi DESim
+│   └── quartus_stepper/                 # Proyek Quartus Prime Lite & stepper.sdc (50 MHz)
+├── librelane/
+│   ├── config.yaml                      # Konfigurasi LibreLane (Sky130, Slang, 50 MHz)
+│   └── results/
+│       ├── stepper_core.gds             # Layout fisik final ASIC (GDSII)
+│       └── metrics.json                 # Laporan metrik PPA, timing, dan signoff
+└── docs/                                # Bukti waveform, demo DESim, Quartus, & KLayout
