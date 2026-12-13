@@ -61,7 +61,8 @@ tubes-apsisdig-stepper/
 
 Dokumentasi & Bukti Hasil
 1. Verifikasi RTL (GTKWave — 115/115 PASS)
-2. Prototyping FPGA (DESim & Quartus Prime Lite)Video Demo Pergeseran LED DESim: docs/demo_desim_stepper.mp4
+2. Prototyping FPGA (DESim & Quartus Prime Lite)
+- Video Demo Pergeseran LED DESim: docs/demo_desim_stepper.mp4
 3. Sintesis ASIC (LibreLane PDK Sky130 & KLayout)
 
 Cara Menjalankan Ulang
